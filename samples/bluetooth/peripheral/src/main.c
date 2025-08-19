@@ -249,9 +249,13 @@ static void connected(struct bt_conn *conn, uint8_t err)
 	}
 }
 
+static bool adv_start;
+
 static void disconnected(struct bt_conn *conn, uint8_t reason)
 {
 	printk("Disconnected, reason 0x%02x %s\n", reason, bt_hci_err_to_str(reason));
+
+	adv_start = true;
 }
 
 static void alert_stop(void)
@@ -442,6 +446,17 @@ int main(void)
 	 */
 	while (1) {
 		k_sleep(K_SECONDS(1));
+
+		if (adv_start) {
+			int err = bt_le_adv_start(BT_LE_ADV_CONN_FAST_1, ad, ARRAY_SIZE(ad), sd, ARRAY_SIZE(sd));
+			if (err) {
+				printk("Advertising failed to start (err %d)\n", err);
+				// return;
+			}
+
+			printk("Advertising successfully started\n");
+			adv_start = false;
+		};
 
 		/* Current time update notification example
 		 * For testing purposes, we send a manual update notification every second.

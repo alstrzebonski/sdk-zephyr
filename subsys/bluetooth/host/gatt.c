@@ -541,6 +541,7 @@ static struct gatt_cf_cfg cf_cfg[CF_CFG_MAX] = {};
 
 static void clear_cf_cfg(struct gatt_cf_cfg *cfg)
 {
+	printk("!!!!!! clear_cf_cfg\n");
 	bt_addr_le_copy(&cfg->peer, BT_ADDR_LE_ANY);
 	memset(cfg->data, 0, sizeof(cfg->data));
 	atomic_set(cfg->flags, 0);
@@ -1026,6 +1027,7 @@ static ssize_t db_hash_read(struct bt_conn *conn,
 
 static void remove_cf_cfg(struct bt_conn *conn)
 {
+	printk("!!!!!! remove_cf_cfg\n");
 	struct gatt_cf_cfg *cfg;
 
 	cfg = find_cf_cfg(conn);
@@ -1152,6 +1154,7 @@ static uint8_t convert_to_id_on_match(const struct bt_gatt_attr *attr,
 static void bt_gatt_identity_resolved(struct bt_conn *conn, const bt_addr_le_t *private_addr,
 				      const bt_addr_le_t *id_addr)
 {
+	printk("!!!!!! bt_gatt_identity_resolved\n");
 	/* Update the ccc cfg addresses */
 	struct addr_match user_data = {
 		.private_addr = private_addr,
@@ -2152,6 +2155,7 @@ static struct bt_gatt_ccc_cfg *find_ccc_cfg(const struct bt_conn *conn,
 				return cfg;
 			}
 		} else if (bt_addr_le_eq(&cfg->peer, BT_ADDR_LE_ANY)) {
+			printk("!!!!!! found empty cfg - it's %d, ccc %p\n", i, ccc);
 			return cfg;
 		}
 	}
@@ -2245,7 +2249,7 @@ ssize_t bt_gatt_attr_write_ccc(struct bt_conn *conn,
 
 		cfg = find_ccc_cfg(NULL, ccc);
 		if (!cfg) {
-			LOG_WRN("No space to store CCC cfg");
+			printk("No space to store CCC cfg\n");
 			return BT_GATT_ERR(BT_ATT_ERR_INSUFFICIENT_RESOURCES);
 		}
 
@@ -5745,6 +5749,7 @@ static struct bt_gatt_ccc_cfg *ccc_find_cfg(struct bt_gatt_ccc_managed_user_data
 	for (size_t i = 0; i < ARRAY_SIZE(ccc->cfg); i++) {
 		if (id == ccc->cfg[i].id &&
 		    bt_addr_le_eq(&ccc->cfg[i].peer, addr)) {
+			printk("!!!!!! found cfg in ccc_find_cfg - it's %d, ccc %p\n", i, ccc);
 			return &ccc->cfg[i];
 		}
 	}
@@ -6282,6 +6287,7 @@ BT_SETTINGS_DEFINE(sc, "sc", sc_set, sc_commit);
 static int cf_set(const char *name, size_t len_rd, settings_read_cb read_cb,
 		  void *cb_arg)
 {
+	printk("!!!!!! cf_set\n");
 	struct gatt_cf_cfg *cfg;
 	bt_addr_le_t addr;
 	const char *next;
@@ -6416,6 +6422,7 @@ static uint8_t remove_peer_from_attr(const struct bt_gatt_attr *attr,
 	/* Check if there is a cfg for the peer */
 	cfg = ccc_find_cfg(ccc, addr_with_id->addr, addr_with_id->id);
 	if (cfg) {
+		printk("clearing cfg in remove_peer_from_attr\n");
 		memset(cfg, 0, sizeof(*cfg));
 	}
 
@@ -6441,6 +6448,7 @@ static int bt_gatt_clear_ccc(uint8_t id, const bt_addr_le_t *addr)
 
 static int bt_gatt_clear_cf(uint8_t id, const bt_addr_le_t *addr)
 {
+	printk("!!!!!! bt_gatt_clear_cf\n");
 	struct gatt_cf_cfg *cfg;
 
 	cfg = find_cf_cfg_by_addr(id, addr);
